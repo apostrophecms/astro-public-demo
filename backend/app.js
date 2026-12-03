@@ -59,6 +59,9 @@ apostrophe({
       }
     },
     'price-card-widget': {},
+    '@apostrophecms/mcp': {
+      enabled: true
+    },
 
     // A page type for ordinary pages
     'default-page': {},
