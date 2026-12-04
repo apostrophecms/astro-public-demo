@@ -59,6 +59,23 @@ apostrophe({
       }
     },
     'price-card-widget': {},
+    // The AI engine: the assistant stays inactive (no admin bar button)
+    // unless at least one provider is configured
+    '@apostrophecms/ai': {
+      options: {
+        providers: {
+          openai: {}
+        },
+        // The image route: where generateImage lands when a call names no
+        // provider. Quality stays on the cheap rung while the prototype is
+        // played live; a per-call quality would win over it
+        image: {
+          provider: 'openai',
+          model: 'gpt-image-2',
+          quality: 'low'
+        }
+      }
+    },
     '@apostrophecms/assistant': {
       enabled: true
     },
