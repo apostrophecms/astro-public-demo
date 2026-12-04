@@ -59,6 +59,9 @@ apostrophe({
       }
     },
     'price-card-widget': {},
+    '@apostrophecms/assistant': {
+      enabled: true
+    },
     '@apostrophecms/mcp': {
       enabled: true
     },
