@@ -20,9 +20,11 @@
     "build-backend": " cd backend && echo '\\n💡 running npm run build in backend/' && npm run build",
     "migrate": "cd backend && npm run migrate",
     "serve-frontend": "cd frontend && npm run serve",
-    "serve-backend": "cd backend && npm run serve"
+    "serve-backend": "cd backend && npm run serve",
+    "test:smoke": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.0.6"
   }
 }
