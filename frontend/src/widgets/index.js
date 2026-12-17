@@ -16,6 +16,8 @@ import CardWidget from './CardWidget.astro';
 import PriceCardWidget from './PriceCardWidget.astro';
 import ArticleWidget from './ArticleWidget.astro';
 import GithubPrsWidget from './GithubPrsWidget.astro';
+import LogoRowWidget from './LogoRowWidget.astro';
+import TestimonialWidget from './TestimonialWidget.astro';
 
 const widgetComponents = {
   '@apostrophecms/rich-text': RichTextWidget,
@@ -31,7 +33,9 @@ const widgetComponents = {
   'card-content-rt': RichTextWidget, // intentional: same pattern as above
   'price-card': PriceCardWidget,
   'article': ArticleWidget,
-  'github-prs': GithubPrsWidget
+  'github-prs': GithubPrsWidget,
+  'logo-row': LogoRowWidget,
+  'testimonial': TestimonialWidget
 };
 
 export default widgetComponents;

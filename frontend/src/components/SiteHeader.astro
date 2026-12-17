@@ -7,6 +7,7 @@ import {
 import LocaleSwitcher from "./LocaleSwitcher.astro";
 import { basePath } from "@app/utils/index.js";
 import { getLocale, createTranslator } from "@app/utils/i18n.js";
+import { getLinkPath, opensInNewTab } from "@app/utils/link.js";
 
 const { aposData } = Astro.props;
 const { page, home, global, localizations } = aposData;
@@ -18,9 +19,49 @@ const logoUrl = logoAttachment
   : null;
 const logoWidth = logoAttachment ? getWidth(logoAttachment) : 100;
 const logoHeight = logoAttachment ? getHeight(logoAttachment) : 36;
+
+// `headerButton` and `siteNotice` are Global Settings fields that use the
+// shared link fields from backend/lib/link.js. Each renders only once it has
+// the text and a destination it needs, so sites that never fill them in look
+// the same as before.
+const button = global?.headerButton;
+const buttonPath = getLinkPath(button);
+const showButton = Boolean(button?.linkText && buttonPath);
+const buttonNewTab = opensInNewTab(button?.linkTarget);
+
+const notice = global?.siteNotice;
+const noticePath = getLinkPath(notice);
+const noticeNewTab = opensInNewTab(notice?.linkTarget);
+
+// Flags stand for countries, not languages. When the `localeFlags` setting is
+// off, the language menu shows a globe icon instead.
+const flags = global?.localeFlags !== false;
 ---
 
-<header class="header">
+{
+  notice?.text && (
+    <div class="site-notice">
+      <p>
+        {notice.text}
+        {noticePath && notice.linkText && (
+          <>
+            {" "}
+            <a
+              class="link site-notice__link"
+              href={noticePath}
+              target={noticeNewTab ? "_blank" : undefined}
+              rel={noticeNewTab ? "noopener noreferrer" : undefined}
+            >
+              {notice.linkText}
+            </a>
+          </>
+        )}
+      </p>
+    </div>
+  )
+}
+
+<header class={global?.headerFullWidth ? "header header--full" : "header"}>
   <div class="nav-bar">
     <h2>
       <a href={basePath("/")}>
@@ -63,7 +104,19 @@ const logoHeight = logoAttachment ? getHeight(logoAttachment) : 36;
       </ul>
     </nav>
     <div class="nav-bar__end">
-      <LocaleSwitcher localizations={localizations} />
+      <LocaleSwitcher localizations={localizations} flags={flags} />
+      {
+        showButton && (
+          <a
+            class="link button nav-bar__button"
+            href={buttonPath}
+            target={buttonNewTab ? "_blank" : undefined}
+            rel={buttonNewTab ? "noopener noreferrer" : undefined}
+          >
+            {button.linkText}
+          </a>
+        )
+      }
     </div>
     <button
       class="nav__mobile-button"
@@ -131,8 +184,22 @@ const logoHeight = logoAttachment ? getHeight(logoAttachment) : 36;
     </ul>
   </nav>
   <div class="mobile-nav__locales">
-    <LocaleSwitcher localizations={localizations} />
+    <LocaleSwitcher localizations={localizations} flags={flags} />
   </div>
+  {
+    showButton && (
+      <div class="mobile-nav__button">
+        <a
+          class="link button nav-bar__button"
+          href={buttonPath}
+          target={buttonNewTab ? "_blank" : undefined}
+          rel={buttonNewTab ? "noopener noreferrer" : undefined}
+        >
+          {button.linkText}
+        </a>
+      </div>
+    )
+  }
 </div>
 
 <script is:inline>

@@ -1,0 +1,66 @@
+---
+// A short heading above a wrapping row of logos. Each logo is an image from
+// the media library, or the logo's name as text when no image is chosen.
+// The fields are defined in backend/modules/logo-row-widget/index.js.
+import {
+  getAttachmentUrl,
+  getWidth,
+  getHeight,
+} from "@apostrophecms/apostrophe-astro/helpers/universal";
+import { getLinkPath, opensInNewTab } from "@app/utils/link.js";
+
+const { widget } = Astro.props;
+
+// `_image` is a relationship, so it arrives as an array of image pieces.
+const logos = (widget.logos || []).map((logo) => {
+  const image = logo._image?.[0];
+  const path = getLinkPath(logo);
+  return {
+    name: logo.name,
+    image,
+    url: image ? getAttachmentUrl(image, { size: "one-third" }) : null,
+    path,
+    newTab: opensInNewTab(logo.linkTarget),
+  };
+});
+---
+
+<section class="widget logo-row-widget">
+  {widget.heading && <p class="logo-row__heading">{widget.heading}</p>}
+  {
+    logos.length > 0 && (
+      <ul class="logo-row__items">
+        {logos.map((logo) => {
+          const mark = logo.image ? (
+            <img
+              class="logo-row__image"
+              src={logo.url}
+              width={getWidth(logo.image)}
+              height={getHeight(logo.image)}
+              alt={logo.name}
+              loading="lazy"
+            />
+          ) : (
+            <span class="logo-row__name">{logo.name}</span>
+          );
+          return (
+            <li class="logo-row__item">
+              {logo.path ? (
+                <a
+                  class="link logo-row__link"
+                  href={logo.path}
+                  target={logo.newTab ? "_blank" : undefined}
+                  rel={logo.newTab ? "noopener noreferrer" : undefined}
+                >
+                  {mark}
+                </a>
+              ) : (
+                mark
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</section>
