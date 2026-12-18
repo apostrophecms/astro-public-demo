@@ -1,0 +1,42 @@
+---
+// A quote with the name, role and photo of the person who said it. Only the
+// quote is required; the caption appears once there is a name or role.
+// The fields are defined in backend/modules/testimonial-widget/index.js.
+import { getAttachmentUrl } from "@apostrophecms/apostrophe-astro/helpers/universal";
+
+const { widget } = Astro.props;
+
+// `_photo` is a relationship, so it arrives as an array of image pieces.
+const photo = widget._photo?.[0];
+const photoUrl = photo ? getAttachmentUrl(photo, { size: "one-sixth" }) : null;
+---
+
+<figure class="widget testimonial-widget">
+  <blockquote class="testimonial-widget__quote">
+    <p>{widget.quote}</p>
+  </blockquote>
+  {
+    (widget.name || widget.role) && (
+      <figcaption class="testimonial-widget__person">
+        {photoUrl && (
+          <img
+            class="testimonial-widget__photo"
+            src={photoUrl}
+            width="56"
+            height="56"
+            alt=""
+            loading="lazy"
+          />
+        )}
+        <span>
+          {widget.name && (
+            <strong class="testimonial-widget__name">{widget.name}</strong>
+          )}
+          {widget.role && (
+            <span class="testimonial-widget__role">{widget.role}</span>
+          )}
+        </span>
+      </figcaption>
+    )
+  }
+</figure>

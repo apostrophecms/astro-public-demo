@@ -9,8 +9,11 @@
     text-align: center;
   }
 
+  // Scales down on narrow screens. A fixed 80px pushed any word longer than
+  // about six letters past the edge of a phone screen.
   h2 {
-    font-size: 80px;
+    font-size: clamp(2.5rem, 11vw, 80px);
+    overflow-wrap: break-word;
   }
 
   .demo-rte {

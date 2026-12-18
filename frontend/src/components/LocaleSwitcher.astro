@@ -1,5 +1,8 @@
 ---
-const { localizations = [] } = Astro.props;
+// `flags` comes from the `localeFlags` Global Settings field. When it is
+// false the toggle shows a globe icon and the list shows language names
+// only, since a flag names a country rather than a language.
+const { localizations = [], flags = true } = Astro.props;
 const currentLocale = localizations?.find((l) => l.current);
 ---
 
@@ -14,10 +17,30 @@ const currentLocale = localizations?.find((l) => l.current);
       >
         {currentLocale && (
           <span class="locales__toggler__text">
-            <div
-              class="locales__toggler__flag"
-              style={`background-image: url(https://flagsapi.com/${currentLocale.flag}/flat/32.png)`}
-            />
+            {flags ? (
+              <div
+                class="locales__toggler__flag"
+                style={`background-image: url(https://flagsapi.com/${currentLocale.flag}/flat/32.png)`}
+              />
+            ) : (
+              <svg
+                class="locales__toggler__globe"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                <path d="M2 12h20" />
+              </svg>
+            )}
             <span class="locales__toggler__active-label">
               {currentLocale.label}
             </span>
@@ -47,8 +70,8 @@ const currentLocale = localizations?.find((l) => l.current);
             >
               <a href={localization._url || localization.homePageUrl}>
                 <div
-                  class="locales__toggler__flag"
-                  style={`background-image: url(https://flagsapi.com/${localization.flag}/flat/32.png)`}
+                  class={flags ? "locales__toggler__flag" : "locales__toggler__check-slot"}
+                  style={flags ? `background-image: url(https://flagsapi.com/${localization.flag}/flat/32.png)` : undefined}
                 >
                   {localization.current && (
                     <svg
