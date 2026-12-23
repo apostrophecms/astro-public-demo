@@ -37,16 +37,16 @@ jobs:
     env:
       SMOKE_DB_URI: mongodb://localhost:27017/astro-public-demo-smoke
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
 
-      # Also installs backend/ and frontend/ (root postinstall)
+      # No lockfiles are committed. Also installs backend/ and frontend/
+      # (root postinstall)
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -56,7 +56,7 @@ jobs:
 
       - name: Upload traces and screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-test-results
           path: test-results/
