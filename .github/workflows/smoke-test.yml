@@ -61,3 +61,15 @@ jobs:
           name: smoke-test-results
           path: test-results/
           retention-days: 14
+
+      # Same channel as testbed's regression tests. Not for pull requests:
+      # their authors see the failed check
+      - name: Report failure to Slack
+        if: failure() && github.event_name != 'pull_request'
+        uses: ravsamhq/notify-slack-action@v2
+        with:
+          status: ${{ job.status }}
+          notify_when: failure
+          notification_title: "[astro-public-demo] smoke test failed"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.ACTION_MONITORING_SLACK }}
