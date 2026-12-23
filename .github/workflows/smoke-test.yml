@@ -1,0 +1,63 @@
+name: Smoke test
+
+# The smoke test (`npm run test:smoke`, see playwright.config.mjs) starts the
+# backend and the Astro frontend and drives in-context editing in Chromium.
+# backend/ and frontend/ have no lockfiles, so the nightly run also catches
+# breakage from new releases of their dependencies.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    # Nightly, 06:00 UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      SMOKE_DB_URI: mongodb://localhost:27017/astro-public-demo-smoke
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Also installs backend/ and frontend/ (root postinstall)
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke test
+        run: npm run test:smoke
+
+      - name: Upload traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-results
+          path: test-results/
+          retention-days: 14
