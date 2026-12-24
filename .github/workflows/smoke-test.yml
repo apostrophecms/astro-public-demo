@@ -51,9 +51,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Fail on purpose (temporary)
-        run: exit 1
-
       - name: Run smoke test
         run: npm run test:smoke
 
@@ -68,11 +65,11 @@ jobs:
       # Same channel as testbed's regression tests. Not for pull requests:
       # their authors see the failed check
       - name: Report failure to Slack
-        if: failure()
+        if: failure() && github.event_name != 'pull_request'
         uses: ravsamhq/notify-slack-action@v2
         with:
           status: ${{ job.status }}
           notify_when: failure
-          notification_title: "[astro-public-demo] smoke test failed (TEST of the new notification, please ignore)"
+          notification_title: "[astro-public-demo] smoke test failed"
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.ACTION_MONITORING_SLACK }}
